@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑暗人格特质测试</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .container {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        .container.active {
+            display: block;
+        }
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #feca57;
+            margin: 15px 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 16px;
+            color: #bbbbbb;
+        }
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #ff4757;
+        }
+        .btn:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        /* 测试题样式 - 滚动布局 */
+        .questions-wrapper {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 20px;
+        }
+        /* 自定义滚动条 */
+        .questions-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .questions-wrapper::-webkit-scrollbar-track {
+            background: #2d2d2d;
+            border-radius: 4px;
+        }
+        .questions-wrapper::-webkit-scrollbar-thumb {
+            background: #ff6b6b;
+            border-radius: 4px;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            border-left: 4px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .question.answered {
+            border-left-color: #ff6b6b;
+        }
+        .question p {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+        .question-number {
+            color: #feca57;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .options {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        .option {
+            padding: 8px 15px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.2s;
+        }
+        .option.selected {
+            background-color: #ff6b6b;
+            border-color: #ff6b6b;
+            color: white;
+        }
+        .option:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        /* 结果页样式 */
+        #result-container {
+            padding: 20px;
+        }
+        .chart-wrapper {
+            width: 100%;
+            height: 400px;
+            margin: 30px auto;
+        }
+        /* 新增：总结性结果卡片 */
+        .summary-card {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px auto;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid #feca57;
+        }
+        .summary-card h3 {
+            color: #ff6b6b;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        .summary-card .persona-tag {
+            font-size: 20px;
+            color: #feca57;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .summary-card .high-dimensions {
+            color: #ff6b6b;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .summary-card p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #e0e0e0;
+        }
+        .analysis {
+            background-color: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+        .dimension {
+            margin: 15px 0;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #444;
+        }
+        .dimension h3 {
+            color: #feca57;
+            margin-bottom: 8px;
+        }
+        .limit-tip {
+            color: #ff6b6b;
+            text-align: center;
+            font-size: 18px;
+            padding: 20px;
+        }
+        /* 进度提示 */
+        .progress-tip {
+            text-align: center;
+            color: #bbbbbb;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 欢迎页 -->
+    <div id="welcome-container" class="container active">
+        <h1>黑暗人格特质测试</h1>
+        <div class="intro">
+            <p>本测试包含30道趣味题目，基于经典暗黑三人格（马基雅维利主义、自恋、精神病态）+ 施虐倾向、冷漠无情维度设计</p>
+            <p>请根据自身真实感受作答，每题无对错之分，测试结果仅作参考</p>
+            <p style="color: #ff6b6b; margin-top: 10px;">每个IP每日最多可测试3次</p>
+        </div>
+        <div class="btn-container">
+            <button id="start-btn" class="btn">开始测试</button>
+            <div id="limit-alert" class="limit-tip" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- 测试页 - 滚动版 -->
+    <div id="test-container" class="container">
+        <h1>黑暗人格特质测试</h1>
+        <div class="progress-tip">已完成 <span id="answered-count">0</span> / 30 题</div>
+        <div class="questions-wrapper" id="questions-wrapper"></div>
+        <div class="btn-container">
+            <button id="submit-btn" class="btn" disabled>提交测试</button>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result-container" class="container">
+        <h1>你的黑暗人格测试结果</h1>
+        <div class="chart-wrapper">
+            <canvas id="radar-chart"></canvas>
+        </div>
+
+        <!-- 新增：总结性结果卡片 -->
+        <div class="summary-card" id="summary-card">
+            <h3>你的黑暗人格画像</h3>
+            <div class="high-dimensions" id="high-dimensions"></div>
+            <div class="persona-tag" id="persona-tag"></div>
+            <p id="persona-desc"></p>
+        </div>
+
+        <div class="analysis">
+            <h2>维度解析</h2>
+            <div id="analysis-content"></div>
+        </div>
+        <div class="btn-container">
+            <button id="restart-btn" class="btn">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 测试题库（优化为更有趣、贴近生活的表述）
+        const questions = [
+            // 马基雅维利主义（1-6题）
+            { text: "为了达成自己的小目标，我不介意让别人稍微吃点亏", dimension: "machiavellianism" },
+            { text: "有时候说点小谎，比实话实说更能解决问题", dimension: "machiavellianism" },
+            { text: "我很会“画大饼”，能轻松让别人按我的想法做事", dimension: "machiavellianism" },
+            { text: "发现别人的小弱点时，我会悄悄记下来，说不定哪天能用得上", dimension: "machiavellianism" },
+            { text: "答应别人的事，要是对我没好处，反悔也无所谓", dimension: "machiavellianism" },
+            { text: "跟人相处时，我会刻意装成对方喜欢的样子，方便以后办事", dimension: "machiavellianism" },
+            
+            // 自恋（7-12题）
+            { text: "朋友圈发的动态，要是没人点赞评论，我会觉得不爽", dimension: "narcissism" },
+            { text: "聚会时如果没人关注我，我会下意识找机会刷存在感", dimension: "narcissism" },
+            { text: "我觉得自己的审美/想法，比身边大多数人都要高级", dimension: "narcissism" },
+            { text: "看到别人比我优秀，第一反应不是羡慕，而是有点不服气", dimension: "narcissism" },
+            { text: "跟人聊天时，总忍不住把话题绕回自己身上", dimension: "narcissism" },
+            { text: "我觉得自己值得被特殊对待，比如排队插队、优先选东西", dimension: "narcissism" },
+            
+            // 精神病态（13-18题）
+            { text: "就算不小心伤到别人，我也很难真的感到愧疚", dimension: "psychopathy" },
+            { text: "越刺激的事我越喜欢，比如飙车、熬夜蹦迪、临时改计划", dimension: "psychopathy" },
+            { text: "看到别人哭，我内心毫无波澜，甚至有点想快进", dimension: "psychopathy" },
+            { text: "做事全凭心情，想干嘛就干嘛，懒得考虑后果", dimension: "psychopathy" },
+            { text: "规则是给普通人定的，我觉得自己可以灵活变通", dimension: "psychopathy" },
+            { text: "一点小事就能惹毛我，发火时不管不顾", dimension: "psychopathy" },
+            
+            // 施虐倾向（19-24题）
+            { text: "看到讨厌的人出糗，我会偷偷乐上好一会儿", dimension: "sadism" },
+            { text: "跟朋友互怼时，我会专挑对方的痛点说，觉得特好玩", dimension: "sadism" },
+            { text: "喜欢掌控别人的感觉，比如让对方听我的、按我的节奏来", dimension: "sadism" },
+            { text: "遇到不如我的人，偶尔会故意说点话打压一下，找找优越感", dimension: "sadism" },
+            { text: "对依赖我的人，我会偶尔故意冷落，看对方着急的样子", dimension: "sadism" },
+            { text: "看到别人努力半天却白费功夫，我会觉得有点好笑", dimension: "sadism" },
+            
+            // 冷漠无情（25-30题）
+            { text: "别人找我帮忙，我第一反应是“好麻烦”，能推就推", dimension: "apathy" },
+            { text: "就算是亲近的人，我也很少主动问“你最近怎么样”", dimension: "apathy" },
+            { text: "团建/聚餐时，我只想低头玩手机，懒得跟人社交", dimension: "apathy" },
+            { text: "在我看来，动不动就哭、说感性的话，都是软弱的表现", dimension: "apathy" },
+            { text: "别人升职/失恋/暴富，我都没什么感觉，跟我没关系", dimension: "apathy" },
+            { text: "宁愿在家发呆，也不想出去跟人闲聊，觉得纯属浪费时间", dimension: "apathy" }
+        ];
+
+        // 2. 全局变量（优化选项文字，解决易混淆问题）
+        let answers = {}; // 存储答案：{题索引: 分数}
+        let ip = ""; // 用户IP
+        let testCount = 0; // 今日测试次数
+        const MAX_TEST_COUNT = 3; // 每日最大测试次数
+        const OPTIONS = [
+            { text: "完全不符合", score: 1 },
+            { text: "基本不符合", score: 2 },
+            { text: "中立（既不认同也不反对）", score: 3 },
+            { text: "基本符合", score: 4 },
+            { text: "完全符合", score: 5 }
+        ];
+
+        // 维度名称映射（用于展示）
+        const dimensionNameMap = {
+            machiavellianism: "马基雅维利主义",
+            narcissism: "自恋",
+            psychopathy: "精神病态",
+            sadism: "施虐倾向",
+            apathy: "冷漠无情"
+        };
+
+        // 3. IP获取与次数限制
+        async function getIP() {
+            try {
+                const res = await fetch("https://ipapi.co/json/");
+                const data = await res.json();
+                ip = data.ip || "unknown";
+                checkTestLimit();
+            } catch (err) {
+                console.log("IP获取失败，使用本地标识", err);
+                ip = "local_" + localStorage.getItem("local_id") || "local_" + Date.now();
+                localStorage.setItem("local_id", ip.replace("local_", ""));
+                checkTestLimit();
+            }
+        }
+
+        // 检查测试次数限制
+        function checkTestLimit() {
+            const limitKey = `test_limit_${ip}`;
+            const limitData = JSON.parse(localStorage.getItem(limitKey) || '{"count":0,"date":""}');
+            
+            // 检查日期是否为今日
+            const today = new Date().toLocaleDateString();
+            if (limitData.date !== today) {
+                limitData.count = 0;
+                limitData.date = today;
+            }
+            
+            testCount = limitData.count;
+            if (testCount >= MAX_TEST_COUNT) {
+                document.getElementById("start-btn").disabled = true;
+                document.getElementById("limit-alert").style.display = "block";
+                document.getElementById("limit-alert").textContent = `今日测试次数已达上限（${MAX_TEST_COUNT}次），请明日再试`;
+            } else {
+                document.getElementById("limit-alert").style.display = "none";
+            }
+            localStorage.setItem(limitKey, JSON.stringify(limitData));
+        }
+
+        // 增加测试次数
+        function addTestCount() {
+            const limitKey = `test_limit_${ip}`;
+            const limitData = JSON.parse(localStorage.getItem(limitKey) || '{"count":0,"date":""}');
+            limitData.count += 1;
+            localStorage.setItem(limitKey, JSON.stringify(limitData));
+            testCount = limitData.count;
+        }
+
+        // 4. 页面切换
+        function showContainer(id) {
+            document.querySelectorAll(".container").forEach(container => {
+                container.classList.remove("active");
+            });
+            document.getElementById(id).classList.add("active");
+        }
+
+        // 5. 渲染所有题目（滚动布局）
+        function renderAllQuestions() {
+            const wrapperEl = document.getElementById("questions-wrapper");
+            wrapperEl.innerHTML = "";
+            
+            // 重置答案
+            answers = {};
+            updateAnsweredCount();
+            
+            // 渲染每道题
+            questions.forEach((q, idx) => {
+                const questionEl = document.createElement("div");
+                questionEl.className = `question ${answers[idx] ? "answered" : ""}`;
+                questionEl.id = `question-${idx}`;
+                
+                // 题目文本（带题号）
+                const qText = document.createElement("p");
+                qText.innerHTML = `<span class="question-number">第${idx+1}题：</span>${q.text}`;
+                questionEl.appendChild(qText);
+                
+                // 选项容器
+                const optionsEl = document.createElement("div");
+                optionsEl.className = "options";
+                
+                // 渲染优化后的选项
+                OPTIONS.forEach(opt => {
+                    const optEl = document.createElement("div");
+                    optEl.className = `option ${answers[idx] === opt.score ? "selected" : ""}`;
+                    optEl.textContent = opt.text;
+                    optEl.dataset.score = opt.score;
+                    
+                    // 选项点击事件
+                    optEl.onclick = () => {
+                        // 清除当前题的其他选项选中状态
+                        optionsEl.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                        optEl.classList.add("selected");
+                        
+                        // 保存答案
+                        answers[idx] = parseInt(optEl.dataset.score);
+                        
+                        // 标记已答题
+                        questionEl.classList.add("answered");
+                        
+                        // 更新答题进度
+                        updateAnsweredCount();
+                    };
+                    
+                    optionsEl.appendChild(optEl);
+                });
+                
+                questionEl.appendChild(optionsEl);
+                wrapperEl.appendChild(questionEl);
+            });
+        }
+
+        // 更新已答题数量，控制提交按钮状态
+        function updateAnsweredCount() {
+            const answeredCount = Object.keys(answers).length;
+            document.getElementById("answered-count").textContent = answeredCount;
+            
+            // 所有题都答完才启用提交按钮
+            document.getElementById("submit-btn").disabled = answeredCount < questions.length;
+        }
+
+        // 6. 计算得分与生成雷达图
+        function calculateScores() {
+            const scores = {
+                machiavellianism: 0, // 马基雅维利主义
+                narcissism: 0, // 自恋
+                psychopathy: 0, // 精神病态
+                sadism: 0, // 施虐倾向
+                apathy: 0 // 冷漠无情
+            };
+            const dimensionCount = {
+                machiavellianism: 6,
+                narcissism: 6,
+                psychopathy: 6,
+                sadism: 6,
+                apathy: 6
+            };
+
+            // 累加各维度得分
+            questions.forEach((q, idx) => {
+                if (answers[idx]) {
+                    scores[q.dimension] += answers[idx];
+                }
+            });
+
+            // 计算平均分（1-5分）
+            Object.keys(scores).forEach(key => {
+                scores[key] = (scores[key] / dimensionCount[key]).toFixed(1);
+            });
+            return scores;
+        }
+
+        // 生成雷达图
+        function renderRadarChart(scores) {
+            const ctx = document.getElementById("radar-chart").getContext("2d");
+            // 销毁已有图表（避免重复渲染）
+            if (window.radarChart) {
+                window.radarChart.destroy();
+            }
+            
+            window.radarChart = new Chart(ctx, {
+                type: "radar",
+                data: {
+                    labels: ["马基雅维利主义", "自恋", "精神病态", "施虐倾向", "冷漠无情"],
+                    datasets: [{
+                        label: "你的得分（1-5分）",
+                        data: [
+                            scores.machiavellianism,
+                            scores.narcissism,
+                            scores.psychopathy,
+                            scores.sadism,
+                            scores.apathy
+                        ],
+                        backgroundColor: "rgba(255, 107, 107, 0.2)",
+                        borderColor: "rgba(255, 107, 107, 1)",
+                        pointBackgroundColor: "rgba(255, 107, 107, 1)",
+                        pointBorderColor: "#fff",
+                        pointHoverBackgroundColor: "#fff",
+                        pointHoverBorderColor: "rgba(255, 107, 107, 1)"
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: { color: "rgba(255, 255, 255, 0.2)" },
+                            grid: { color: "rgba(255, 255, 255, 0.2)" },
+                            pointLabels: { color: "#e0e0e0", font: { size: 14 } },
+                            ticks: {
+                                color: "#bbbbbb",
+                                backdropColor: "transparent",
+                                stepSize: 1,
+                                min: 1,
+                                max: 5
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: "#e0e0e0" }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 7. 优化：生成多维度组合的总结性人格画像
+        function generatePersonaSummary(scores) {
+            // 转换分数为数字类型
+            const scoreNum = {};
+            Object.keys(scores).forEach(key => {
+                scoreNum[key] = parseFloat(scores[key]);
+            });
+
+            // 1. 筛选高分维度（≥3.5分），并按得分排序
+            const highScoreDimensions = Object.keys(scoreNum)
+                .filter(key => scoreNum[key] >= 3.5)
+                .sort((a, b) => scoreNum[b] - scoreNum[a]);
+            
+            // 2. 计算总分（用于兜底）
+            const totalScore = (
+                scoreNum.machiavellianism +
+                scoreNum.narcissism +
+                scoreNum.psychopathy +
+                scoreNum.sadism +
+                scoreNum.apathy
+            ) / 5;
+
+            // 3. 展示高分维度
+            let highDimText = "";
+            if (highScoreDimensions.length > 0) {
+                const highDimNames = highScoreDimensions.map(key => dimensionNameMap[key]).join(" + ");
+                highDimText = `核心特质：${highDimNames}（得分均≥3.5）`;
+            } else {
+                highDimText = `核心特质：无明显突出维度（平均分${totalScore.toFixed(1)}）`;
+            }
+            document.getElementById("high-dimensions").textContent = highDimText;
+
+            // 4. 定义维度组合的画像模板（重点：多维度组合逻辑）
+            let personaTag = "";
+            let personaDesc = "";
+
+            // 组合1：精神病态 + 冷漠无情（你反馈的场景）
+            if (highScoreDimensions.includes("psychopathy") && highScoreDimensions.includes("apathy")) {
+                personaTag = "冷感叛逆型";
+                personaDesc = "你兼具高精神病态和高冷漠无情特质——既厌恶规则束缚、追求极致自由，又对他人的情绪和需求毫无兴趣。你做事全凭本能，既不会因伤害他人而愧疚，也懒得参与无意义的社交，活成了“无牵无挂”的独行侠。这种状态让你远离情绪内耗，但也容易让你与世界脱节，偶尔尝试一点点共情，或许能发现生活的另一层温度。";
+            }
+            // 组合2：马基雅维利主义 + 自恋
+            else if (highScoreDimensions.includes("machiavellianism") && highScoreDimensions.includes("narcissism")) {
+                personaTag = "权谋自大型";
+                personaDesc = "你兼具高马基雅维利主义和高自恋特质——既擅长算计布局、利用他人达成目标，又极度自我中心、渴望成为焦点。你总觉得自己“高人一等”，也有足够的手段让别人按你的想法行事，在竞争中总能占据优势，但过度的自我和算计会让你失去真正的信任，就算站在高处，也可能感到孤独。";
+            }
+            // 组合3：施虐倾向 + 精神病态
+            else if (highScoreDimensions.includes("sadism") && highScoreDimensions.includes("psychopathy")) {
+                personaTag = "冲动施控型";
+                personaDesc = "你兼具高施虐倾向和高精神病态特质——既享受掌控他人、从别人的挫败中获得快感，又冲动易怒、缺乏愧疚感。你喜欢刺激、讨厌平淡，偶尔会故意制造“小麻烦”来满足自己的掌控欲，却很少考虑他人的感受。这种特质让你充满“攻击性”，但也容易引发冲突，学会控制冲动、尊重边界，才能避免伤人伤己。";
+            }
+            // 组合4：单一高分维度
+            else if (highScoreDimensions.length === 1) {
+                const dim = highScoreDimensions[0];
+                switch(dim) {
+                    case "psychopathy":
+                        personaTag = "叛逆冲动型";
+                        personaDesc = "你的精神病态特质尤为突出——你热爱刺激、讨厌规则，做事全凭心情，既不会因无心之失愧疚，也懒得考虑后果。你活得随心所欲、无拘无束，是人群中最“敢”的那一个，但无底线的自由也藏着风险，偶尔收敛一点冲动，能让你走得更稳。";
+                    case "apathy":
+                        personaTag = "冷感疏离型";
+                        personaDesc = "你的冷漠无情特质尤为突出——你对他人的事毫无兴趣，社交对你而言只是“例行公事”，就算是亲近的人，你也懒得主动关心。你享受独处的宁静，讨厌无意义的寒暄，看似高冷，实则是不想被外界打扰，但偶尔走出自己的小世界，也能感受到人际连接的温暖。";
+                    case "machiavellianism":
+                        personaTag = "权谋算计型";
+                        personaDesc = "你的马基雅维利主义特质尤为突出——你擅长洞察人心、布局谋篇，为了目标能灵活调整手段，对人性的弱点了如指掌。你很少被情绪左右，总能在复杂的人际中占据主动，但过度的算计会让你失去“真心”的能力，就算得到利益，也可能无人可信任。";
+                    case "narcissism":
+                        personaTag = "自我中心型";
+                        personaDesc = "你的自恋特质尤为突出——你自带“主角光环”，总觉得自己应该是人群的焦点，对自己的能力极度自信，甚至有点听不进批评。这种特质让你敢闯敢拼、充满自信，但也容易忽略他人的感受，偶尔放下一点优越感，你会发现身边的人其实都很可爱。";
+                    case "sadism":
+                        personaTag = "掌控快感型";
+                        personaDesc = "你的施虐倾向特质尤为突出——你享受掌控他人的感觉，偶尔会从别人的挫败中获得快感，喜欢通过“互怼”“打压”来确认自己的优势。这并非“坏”，而是你内心渴望掌控感的表现，但学会把握分寸、尊重他人，才能避免把关系推远。";
+                }
+            }
+            // 5. 无高分维度（按总分兜底）
+            else {
+                if (totalScore < 2.0) {
+                    personaTag = "温柔共情型";
+                    personaDesc = "你是典型的“小太阳”人格，共情能力拉满，总忍不住为别人考虑，甚至会牺牲自己的利益成全他人。你讨厌算计、拒绝冷漠，身边的人都觉得你温暖又可靠，但要注意：过度的善良容易被消耗，偶尔也要学会“自私”一点，优先照顾自己的感受。";
+                } else if (totalScore < 2.8) {
+                    personaTag = "暖心理智型";
+                    personaDesc = "你既有柔软的一面，也有清醒的底线——会共情别人的难处，但不会无底线迁就；懂一点人情世故，但不屑于用算计换利益。你是身边人的“情绪稳定剂”，既不冷漠也不天真，这种平衡的状态让你既能享受真诚的人际连接，也能保护自己不被伤害。";
+                } else if (totalScore < 3.6) {
+                    personaTag = "冷静平衡型";
+                    personaDesc = "你是“人间清醒”本醒，既不圣母也不极端——知道人性有黑暗面，所以不会轻易相信别人；但也保留着基本的善意，不会主动伤害他人。你做事有自己的原则，情绪不外露，看似有点“冷”，但实则是保护自己的最佳方式，在复杂的人际关系中总能游刃有余。";
+                } else {
+                    personaTag = "现实理性型";
+                    personaDesc = "你更看重结果和自身利益，情绪对你来说只是“工具”而非“牵绊”——不会被感性左右决策，也懒得做无意义的共情。你目标明确、执行力强，能在竞争中快速胜出，但要注意：过度的理性会让你失去人际温暖，偶尔放慢脚步，感受一下“无用”的美好，反而会更轻松。";
+                }
+            }
+
+            // 渲染到页面
+            document.getElementById("persona-tag").textContent = personaTag;
+            document.getElementById("persona-desc").textContent = personaDesc;
+        }
+
+        // 8. 生成维度解析
+        function generateAnalysis(scores) {
+            const analysisEl = document.getElementById("analysis-content");
+            analysisEl.innerHTML = "";
+
+            // 维度解析模板（适配趣味题目风格）
+            const analysisTemplates = {
+                machiavellianism: {
+                    low: "你的马基雅维利主义得分较低，说明你是个“直肠子”，不屑于耍心眼、玩套路。跟人相处全凭真心，就算吃点亏也觉得“坦坦荡荡”，但在复杂的人际场景中，容易被有心之人利用，建议多留个心眼，不是教你算计，而是别太天真。",
+                    mid: "你的马基雅维利主义得分处于中等水平，你懂套路但不用套路——知道怎么用话术说服别人，也懂怎么保护自己的利益，但只有在被欺负时才会“反击”，不会主动算计他人。这种“知世故而不世故”的状态，是最成熟的处世方式。",
+                    high: "你的马基雅维利主义得分较高，你擅长洞察人心、布局谋篇，为了目标能灵活调整手段。你对人性的弱点了如指掌，很少会被情绪左右，但需注意：过度的算计会让你失去“真心”的能力，就算得到了利益，也可能陷入“无人可信任”的孤独。"
+                },
+                narcissism: {
+                    low: "你的自恋得分较低，你总习惯低估自己，就算做得很好也会觉得“只是运气”。你善于倾听、懂得迁就，但在需要展现自己的场合，却总因为“不好意思”错失机会。请记住：你的价值不需要别人认可，自我肯定才是最重要的。",
+                    mid: "你的自恋得分处于中等水平，你能客观看待自己——知道自己的优点，也接受自己的不足；想要被关注，但不会强求；渴望被认可，但不会为了赞美失去自我。这种健康的自恋，能让你既保持谦逊，又有足够的自信面对挑战。",
+                    high: "你的自恋得分较高，你自带“主角光环”，总觉得自己应该是人群的焦点。你对自己的能力极度自信，甚至有点“听不进批评”，这种特质能让你敢闯敢拼，但也容易忽略他人的感受。偶尔放下一点“优越感”，你会发现身边的人其实都很可爱。"
+                },
+                psychopathy: {
+                    low: "你的精神病态得分较低，你有强烈的道德感和愧疚心——就算是无心之失，也会反复自责；做事思前想后，生怕伤害到别人。你是典型的“老好人”，但过度的谨慎会让你错失很多机会，偶尔“冲动”一次，未必是坏事。",
+                    mid: "你的精神病态得分处于中等水平，你有底线但不迂腐——知道规则的重要性，但不会被规则绑死；能共情别人的痛苦，但不会被情绪绑架。你敢尝试新鲜事物，也敢承担风险，这种“有温度的理性”，是最难得的人格特质。",
+                    high: "你的精神病态得分较高，你缺乏共情和愧疚感，做事只看“爽不爽”，不看“对不对”。你喜欢刺激、讨厌束缚，活得随心所欲，但需注意：无底线的自由会带来风险——可能伤害到别人，也可能让自己陷入麻烦，偶尔收敛一点冲动，才能走得更远。"
+                },
+                sadism: {
+                    low: "你的施虐倾向得分较低，你见不得别人难过，就算是讨厌的人，也不忍心落井下石。你总习惯迁就别人，就算受了委屈也会默默忍受，是典型的“软心肠”。但要记住：善良要有锋芒，一味的退让只会让别人得寸进尺，该拒绝时就拒绝。",
+                    mid: "你的施虐倾向得分处于中等水平，你偶尔会跟朋友“互怼”，但总能把握分寸——知道什么话能说，什么话不能说；会享受“掌控感”，但不会刻意伤害别人。这种适度的“攻击性”，能让你释放情绪，也能让别人知道你的边界。",
+                    high: "你的施虐倾向得分较高，你容易从别人的“小倒霉”中获得快感，甚至会刻意制造这种场景。其实这不是“坏”，而是你内心焦虑的投射——通过掌控别人的情绪，来缓解自己的不安。试着用更健康的方式释放压力，比如运动、倾诉，比“损人”更有效。"
+                },
+                apathy: {
+                    low: "你的冷漠无情得分较低，你对身边的人和事都充满好奇，总忍不住关心别人的近况。你容易被情绪带动，也容易因为别人的事内耗，是典型的“热心肠”。但要注意：别把别人的情绪扛在自己身上，学会“事不关己”，才能活得更轻松。",
+                    mid: "你的冷漠无情得分处于中等水平，你能关心别人，也能独处；能融入集体，也能保持距离。你不会因为过度热情而内耗，也不会因为过度冷漠而孤独，这种“半糖”的社交状态，既不会失去连接，也不会失去自我，是最舒服的生活方式。",
+                    high: "你的冷漠无情得分较高，你对别人的事毫无兴趣，社交对你来说只是“例行公事”。你享受独处的宁静，讨厌无意义的寒暄，看似“高冷”，实则是不想被外界打扰。但偶尔也要走出自己的小世界，哪怕只是跟朋友聊聊天，也能感受到不一样的温暖。"
+                }
+            };
+
+            // 维度名称映射
+            const dimensionNames = {
+                machiavellianism: "马基雅维利主义（心机/谋略）",
+                narcissism: "自恋（自我认同）",
+                psychopathy: "精神病态（冲动/共情）",
+                sadism: "施虐倾向（掌控/快感）",
+                apathy: "冷漠无情（社交/共情）"
+            };
+
+            // 生成各维度解析
+            Object.keys(scores).forEach(key => {
+                const score = parseFloat(scores[key]);
+                let desc = "";
+                if (score < 2.5) desc = analysisTemplates[key].low;
+                else if (score < 3.5) desc = analysisTemplates[key].mid;
+                else desc = analysisTemplates[key].high;
+
+                const dimensionEl = document.createElement("div");
+                dimensionEl.className = "dimension";
+                dimensionEl.innerHTML = `
+                    <h3>${dimensionNames[key]}（得分：${score}）</h3>
+                    <p>${desc}</p>
+                `;
+                analysisEl.appendChild(dimensionEl);
+            });
+
+            // 调用优化后的总结函数（传入具体维度得分，而非仅总分）
+            generatePersonaSummary(scores);
+            
+            // 整体总结（保留）
+            const totalScore = (
+                parseFloat(scores.machiavellianism) +
+                parseFloat(scores.narcissism) +
+                parseFloat(scores.psychopathy) +
+                parseFloat(scores.sadism) +
+                parseFloat(scores.apathy)
+            ) / 5;
+            const totalDesc = totalScore < 2.5 
+                ? "整体来看，你的黑暗人格特质整体较低，你是一个善良、真诚、共情能力强的人，重视人际关系的和谐与道德准则。但需注意在保护自己的边界、争取自身利益时，避免因过度善良而被消耗。"
+                : totalScore < 3.5
+                    ? "整体来看，你的黑暗人格特质处于均衡水平，你既有善良共情的一面，也有保护自己的理性和策略。你能平衡情感与理智，是一种健康的人格状态，既不会因天真而受伤，也不会因冷漠而失去温度。"
+                    : "整体来看，你的黑暗人格特质整体较高，你有清晰的自我目标、强大的理性思维，不易被情感左右。但需注意适度收敛控制欲和算计心，黑暗人格的过度展现会让你逐渐失去真诚的人际连接，长期可能陷入孤独。";
+            
+            const totalEl = document.createElement("div");
+            totalEl.className = "dimension";
+            totalEl.innerHTML = `
+                <h3>整体总结（平均分：${totalScore.toFixed(1)}）</h3>
+                <p>${totalDesc}</p>
+                <p style="color: #ff6b6b; margin-top: 10px;">注：黑暗人格并非“邪恶”的代名词，每个维度都有其存在的合理性——适度的马基雅维利主义让你保护自己，适度的自恋让你自信，关键在于平衡与自控。</p>
+            `;
+            analysisEl.appendChild(totalEl);
+        }
+
+        // 9. 事件绑定
+        window.onload = () => {
+            getIP(); // 初始化获取IP并检查次数
+
+            // 开始测试按钮
+            document.getElementById("start-btn").addEventListener("click", () => {
+                addTestCount(); // 增加测试次数
+                checkTestLimit(); // 刷新次数限制状态
+                renderAllQuestions(); // 渲染所有题目
+                showContainer("test-container");
+            });
+
+            // 提交测试按钮
+            document.getElementById("submit-btn").addEventListener("click", () => {
+                const scores = calculateScores();
+                renderRadarChart(scores);
+                generateAnalysis(scores);
+                showContainer("result-container");
+            });
+
+            // 重新测试按钮
+            document.getElementById("restart-btn").addEventListener("click", () => {
+                if (testCount >= MAX_TEST_COUNT) {
+                    alert(`今日测试次数已达上限（${MAX_TEST_COUNT}次），请明日再试`);
+                    showContainer("welcome-container");
+                    return;
+                }
+                addTestCount();
+                checkTestLimit();
+                renderAllQuestions();
+                showContainer("test-container");
+            });
+        };
+    </script>
+</body>
+</html>
